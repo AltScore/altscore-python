@@ -1,3 +1,5 @@
+from typing import List
+
 from pydantic import ValidationError
 from altscore.borrower_central.model.identities import CreateIdentityDTO
 from altscore.borrower_central.model.borrower_fields import CreateBorrowerFieldDTO
@@ -41,7 +43,7 @@ def validate_borrower_data(borrower_data: dict):
     return set(root_identities), set(root_borrower_fields)
 
 
-def validate_many_against_model(entity: str, data: list[dict], model):
+def validate_many_against_model(entity: str, data: List[dict], model):
     for item in data:
         validate_against_model(entity=entity, data=item, model=model)
         if len(item.get("attachments", [])) > 0:

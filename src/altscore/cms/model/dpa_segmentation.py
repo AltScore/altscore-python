@@ -14,7 +14,7 @@ class Rule(BaseModel):
 
 class RuleGroup(BaseModel):
     operator: str = Field(alias="operator")
-    rules: list[Rule] = Field(alias="rules")
+    rules: List[Rule] = Field(alias="rules")
 
     class Config:
         populate_by_name = True
@@ -32,7 +32,7 @@ class RuleGroups(BaseModel):
 
 class RuleSet(BaseModel):
     name: str = Field(alias="name")
-    rule_groups: list[RuleGroups] = Field(alias="ruleGroups")
+    rule_groups: List[RuleGroups] = Field(alias="ruleGroups")
 
     class Config:
         populate_by_name = True
