@@ -4,6 +4,7 @@ from typing import Optional, Dict
 from altscore.common.http_errors import raise_for_status_improved, retry_on_401, retry_on_401_async
 from altscore.borrower_central.model.generics import GenericSyncResource, GenericAsyncResource, \
     GenericSyncModule, GenericAsyncModule
+from altscore.borrower_central.helpers import resolve_timeout
 
 
 class CMSSettingsAPIDTO(BaseModel):
@@ -57,7 +58,7 @@ class CMSSettingsSyncModule(GenericSyncModule):
             response = client.get(
                 f"/v1/{self.resource}",
                 headers=self.build_headers(),
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             if response.status_code == 200:
                 return self.sync_resource(
@@ -78,7 +79,7 @@ class CMSSettingsSyncModule(GenericSyncModule):
                 f"/v1/{self.resource}",
                 headers=self.build_headers(),
                 json=self.update_data_model.parse_obj(patch_data).dict(by_alias=True, exclude_none=True),
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
             return self.retrieve_data_model.parse_obj(response.json())
@@ -102,7 +103,7 @@ class CMSSettingsAsyncModule(GenericAsyncModule):
             response = await client.get(
                 f"/v1/{self.resource}",
                 headers=self.build_headers(),
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             if response.status_code == 200:
                 return self.async_resource(
@@ -124,7 +125,7 @@ class CMSSettingsAsyncModule(GenericAsyncModule):
                 f"/v1/{self.resource}",
                 headers=self.build_headers(),
                 json=self.update_data_model.parse_obj(patch_data).dict(by_alias=True, exclude_none=True),
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
             return self.retrieve_data_model.parse_obj(response.json())

@@ -27,6 +27,7 @@ from altscore.borrower_central.model.executions import ExecutionSync, ExecutionA
 from altscore.borrower_central.utils import clean_dict, convert_to_dash_case, build_test_params
 
 from loguru import logger
+from altscore.borrower_central.helpers import resolve_timeout
 
 
 class StepDataInBorrower(BaseModel):
@@ -493,7 +494,7 @@ class BorrowersAsyncModule:
             if v is not None and k not in ["timeout", "per_page"]:
                 query_params[convert_to_dash_case(k)] = v
 
-        timeout = kwargs.get("timeout", 30)
+        timeout = resolve_timeout(self.altscore_client, kwargs.get("timeout"))
         per_page = kwargs.get("per_page", 100)
         if per_page > 100:
             logger.warning("per_page is greater than 100, setting it to 100")
@@ -531,7 +532,7 @@ class BorrowersAsyncModule:
                 f"/v1/borrowers-summary",
                 headers=self.build_headers(),
                 params=query_params,
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
             return [BorrowerSummaryAPIDTO.parse_obj(e) for e in response.json()]
@@ -543,7 +544,7 @@ class BorrowersAsyncModule:
             if v is not None:
                 query_params[convert_to_dash_case(k)] = v
         per_page = kwargs.get("per_page", 100)
-        timeout = kwargs.get("timeout", 30)
+        timeout = resolve_timeout(self.altscore_client, kwargs.get("timeout"))
         if per_page > 100:
             logger.warning("per_page is greater than 100, setting it to 100")
             per_page = 100
@@ -594,7 +595,7 @@ class BorrowersAsyncModule:
                 f"/v1/borrowers-summary",
                 params=query_params,
                 headers=self.build_headers(),
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
             total_count = int(response.headers["x-total-count"])
@@ -744,7 +745,7 @@ class BorrowersSyncModule:
                 f"/v1/borrowers",
                 headers=self.build_headers(),
                 params=query_params,
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
             return [BorrowerSync(
@@ -770,7 +771,7 @@ class BorrowersSyncModule:
                 f"/v1/borrowers-summary",
                 headers=self.build_headers(),
                 params=query_params,
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
             return [BorrowerSummaryAPIDTO.parse_obj(e) for e in response.json()]
@@ -788,7 +789,7 @@ class BorrowersSyncModule:
                 f"/v1/borrowers",
                 params=query_params,
                 headers=self.build_headers(),
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
             total_count = int(response.headers["x-total-count"])
@@ -823,7 +824,7 @@ class BorrowersSyncModule:
                 f"/v1/borrowers-summary",
                 params=query_params,
                 headers=self.build_headers(),
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
             total_count = int(response.headers["x-total-count"])

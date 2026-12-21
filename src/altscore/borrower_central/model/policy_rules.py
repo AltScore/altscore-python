@@ -4,6 +4,7 @@ from altscore.borrower_central.model.generics import GenericSyncResource, Generi
     GenericSyncModule, GenericAsyncModule
 import httpx
 from altscore.common.http_errors import raise_for_status_improved, retry_on_401, retry_on_401_async
+from altscore.borrower_central.helpers import resolve_timeout
 
 
 class RuleAlert(BaseModel):
@@ -87,7 +88,7 @@ class RulesSyncModule(GenericSyncModule):
                 f"/v1/{self.resource}",
                 headers=self.build_headers(),
                 params=query_params,
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
             res = [self.sync_resource(
@@ -134,7 +135,7 @@ class RulesAsyncModule(GenericAsyncModule):
                 f"/v1/{self.resource}",
                 headers=self.build_headers(),
                 params=query_params,
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
             res = [self.async_resource(

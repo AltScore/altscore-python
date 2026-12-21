@@ -23,9 +23,15 @@ class AltScoreBase:
                  api_key: str = None, user_token: Optional[str] = None,
                  email: Optional[str] = None, password: Optional[str] = None,
                  client_id: Optional[str] = None, client_secret: Optional[str] = None,
-                 form_token: Optional[str] = None, partner_id: Optional[str] = None):
+                 form_token: Optional[str] = None, partner_id: Optional[str] = None,
+                 default_timeout: Optional[float] = None):
         self.environment = environment
         self.tenant = tenant
+        # Seconds for the Borrower Central calls that otherwise wait 30 s (the generic
+        # retrieve/query/create/patch/delete and the other module calls that had 30 s
+        # fixed). None keeps every call's own default; a timeout passed to a call
+        # always wins. Calls with longer defaults (120, 300, 900 s) are not affected.
+        self.default_timeout = default_timeout
         self.form_token = form_token
         self._partner_id = partner_id
         self.api_key = api_key
@@ -151,7 +157,8 @@ class AltScore(AltScoreBase):
                  api_key: str = None, user_token: Optional[str] = None,
                  email: Optional[str] = None, password: Optional[str] = None,
                  client_id: Optional[str] = None, client_secret: Optional[str] = None,
-                 form_token: Optional[str] = None, partner_id: Optional[str] = None):
+                 form_token: Optional[str] = None, partner_id: Optional[str] = None,
+                 default_timeout: Optional[float] = None):
         super().__init__(
             api_key=api_key,
             tenant=tenant,
@@ -162,7 +169,8 @@ class AltScore(AltScoreBase):
             password=password,
             client_id=client_id,
             client_secret=client_secret,
-            partner_id=partner_id)
+            partner_id=partner_id,
+            default_timeout=default_timeout)
         self.borrower_central = BorrowerCentralSync(self)
         self.altdata = AltDataSync(self)
         self.cms = CMSSync(self)
@@ -187,7 +195,8 @@ class AltScoreAsync(AltScoreBase):
                  api_key: str = None, user_token: Optional[str] = None,
                  email: Optional[str] = None, password: Optional[str] = None,
                  client_id: Optional[str] = None, client_secret: Optional[str] = None,
-                 form_token: Optional[str] = None, partner_id: Optional[str] = None):
+                 form_token: Optional[str] = None, partner_id: Optional[str] = None,
+                 default_timeout: Optional[float] = None):
         super().__init__(
             api_key=api_key,
             tenant=tenant,
@@ -198,7 +207,8 @@ class AltScoreAsync(AltScoreBase):
             password=password,
             client_id=client_id,
             client_secret=client_secret,
-            partner_id=partner_id)
+            partner_id=partner_id,
+            default_timeout=default_timeout)
         self.borrower_central = BorrowerCentralAsync(self)
         self.altdata = AltDataAsync(self)
         self.cms = CMSAsync(self)

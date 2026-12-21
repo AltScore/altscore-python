@@ -4,6 +4,7 @@ from typing import Optional, Dict
 from altscore.common.http_errors import raise_for_status_improved, retry_on_401, retry_on_401_async
 from altscore.borrower_central.model.generics import GenericSyncResource, GenericAsyncResource, \
     GenericSyncModule, GenericAsyncModule
+from altscore.borrower_central.helpers import resolve_timeout
 
 
 class StepDataAPIDTO(BaseModel):
@@ -66,7 +67,7 @@ class StepsSyncModule(GenericSyncModule):
             response = client.get(
                 f"/v1/{self.resource}/borrower-summary",
                 headers=self.build_headers(),
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
         return [BorrowerStepSummaryAPIDTO.parse_obj(data) for data in response.json()]
@@ -88,7 +89,7 @@ class StepsAsyncModule(GenericAsyncModule):
             response = await client.get(
                 f"/v1/{self.resource}/borrower-summary",
                 headers=self.build_headers(),
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
         return [BorrowerStepSummaryAPIDTO.parse_obj(data) for data in response.json()]

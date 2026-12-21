@@ -4,6 +4,7 @@ from typing import Optional, Dict, Any, List
 from altscore.common.http_errors import raise_for_status_improved, retry_on_401, retry_on_401_async
 from altscore.borrower_central.model.generics import GenericSyncResource, GenericAsyncResource, \
     GenericSyncModule, GenericAsyncModule
+from altscore.borrower_central.helpers import resolve_timeout
 
 
 class WorkflowSchedule(BaseModel):
@@ -248,7 +249,7 @@ class WorkflowsSyncModule(GenericSyncModule):
                 f"/v1/{self.resource}",
                 headers=self.build_headers(),
                 params=query_params,
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
             res = [self.sync_resource(
@@ -392,7 +393,7 @@ class WorkflowsSyncModule(GenericSyncModule):
             response = client.delete(
                 f"/v1/workflows/{workflow_id}/metadata",
                 headers=self.build_headers(),
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
 
@@ -403,7 +404,7 @@ class WorkflowsSyncModule(GenericSyncModule):
             response = client.get(
                 f"/v1/workflows/{workflow_id}/revisions/{revision_id}",
                 headers=self.build_headers(),
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
             return WorkflowRevisionDataAPIDTO.parse_obj(response.json())
@@ -554,7 +555,7 @@ class WorkflowsAsyncModule(GenericAsyncModule):
                 f"/v1/{self.resource}",
                 headers=self.build_headers(),
                 params=query_params,
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
             res = [self.async_resource(
@@ -698,7 +699,7 @@ class WorkflowsAsyncModule(GenericAsyncModule):
             response = await client.delete(
                 f"/v1/workflows/{workflow_id}/metadata",
                 headers=self.build_headers(),
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
 
@@ -709,7 +710,7 @@ class WorkflowsAsyncModule(GenericAsyncModule):
             response = await client.get(
                 f"/v1/workflows/{workflow_id}/revisions/{revision_id}",
                 headers=self.build_headers(),
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
             return WorkflowRevisionDataAPIDTO.parse_obj(response.json())
