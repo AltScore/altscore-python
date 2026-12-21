@@ -8,3 +8,15 @@ def build_headers(module):
         user_token = module.altscore_client.user_token.replace("Bearer ", "")
         return {"Authorization": f"Bearer {user_token}"}
     return {}
+
+
+BORROWER_CENTRAL_DEFAULT_TIMEOUT = 30
+
+
+def resolve_timeout(altscore_client, timeout=None):
+    """The timeout of a Borrower Central call: the one passed to the call, else the
+    client's `default_timeout`, else 30 s (what these calls always used)."""
+    if timeout is not None:
+        return timeout
+    default = getattr(altscore_client, "default_timeout", None)
+    return default if default is not None else BORROWER_CENTRAL_DEFAULT_TIMEOUT

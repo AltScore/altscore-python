@@ -2,6 +2,7 @@ import httpx
 from typing import Optional, Dict, Any, Literal, Union
 from altscore.common.http_errors import raise_for_status_improved, retry_on_401, retry_on_401_async
 from altscore.borrower_central.helpers import build_headers
+from altscore.borrower_central.helpers import resolve_timeout
 
 
 HttpMethod = Literal["GET", "POST", "PUT", "PATCH", "DELETE"]
@@ -60,7 +61,7 @@ class APIRequestSyncModule:
         json: Optional[Union[Dict[str, Any], list]] = None,
         data: Optional[Dict[str, Any]] = None,
         headers: Optional[Dict[str, str]] = None,
-        timeout: int = 30,
+        timeout: Optional[int] = None,
         raise_for_status: bool = True,
     ) -> httpx.Response:
         """
@@ -80,6 +81,7 @@ class APIRequestSyncModule:
             httpx.Response object
         """
         # Ensure path starts with /
+        timeout = resolve_timeout(self.altscore_client, timeout)
         if not path.startswith("/"):
             path = f"/{path}"
         
@@ -108,10 +110,11 @@ class APIRequestSyncModule:
         *,
         params: Optional[Dict[str, Any]] = None,
         headers: Optional[Dict[str, str]] = None,
-        timeout: int = 30,
+        timeout: Optional[int] = None,
         raise_for_status: bool = True,
     ) -> httpx.Response:
         """Make a GET request."""
+        timeout = resolve_timeout(self.altscore_client, timeout)
         return self.request(
             method="GET",
             path=path,
@@ -129,10 +132,11 @@ class APIRequestSyncModule:
         json: Optional[Union[Dict[str, Any], list]] = None,
         data: Optional[Dict[str, Any]] = None,
         headers: Optional[Dict[str, str]] = None,
-        timeout: int = 30,
+        timeout: Optional[int] = None,
         raise_for_status: bool = True,
     ) -> httpx.Response:
         """Make a POST request."""
+        timeout = resolve_timeout(self.altscore_client, timeout)
         return self.request(
             method="POST",
             path=path,
@@ -152,10 +156,11 @@ class APIRequestSyncModule:
         json: Optional[Union[Dict[str, Any], list]] = None,
         data: Optional[Dict[str, Any]] = None,
         headers: Optional[Dict[str, str]] = None,
-        timeout: int = 30,
+        timeout: Optional[int] = None,
         raise_for_status: bool = True,
     ) -> httpx.Response:
         """Make a PUT request."""
+        timeout = resolve_timeout(self.altscore_client, timeout)
         return self.request(
             method="PUT",
             path=path,
@@ -175,10 +180,11 @@ class APIRequestSyncModule:
         json: Optional[Union[Dict[str, Any], list]] = None,
         data: Optional[Dict[str, Any]] = None,
         headers: Optional[Dict[str, str]] = None,
-        timeout: int = 30,
+        timeout: Optional[int] = None,
         raise_for_status: bool = True,
     ) -> httpx.Response:
         """Make a PATCH request."""
+        timeout = resolve_timeout(self.altscore_client, timeout)
         return self.request(
             method="PATCH",
             path=path,
@@ -196,10 +202,11 @@ class APIRequestSyncModule:
         *,
         params: Optional[Dict[str, Any]] = None,
         headers: Optional[Dict[str, str]] = None,
-        timeout: int = 30,
+        timeout: Optional[int] = None,
         raise_for_status: bool = True,
     ) -> httpx.Response:
         """Make a DELETE request."""
+        timeout = resolve_timeout(self.altscore_client, timeout)
         return self.request(
             method="DELETE",
             path=path,
@@ -263,7 +270,7 @@ class APIRequestAsyncModule:
         json: Optional[Union[Dict[str, Any], list]] = None,
         data: Optional[Dict[str, Any]] = None,
         headers: Optional[Dict[str, str]] = None,
-        timeout: int = 30,
+        timeout: Optional[int] = None,
         raise_for_status: bool = True,
     ) -> httpx.Response:
         """
@@ -283,6 +290,7 @@ class APIRequestAsyncModule:
             httpx.Response object
         """
         # Ensure path starts with /
+        timeout = resolve_timeout(self.altscore_client, timeout)
         if not path.startswith("/"):
             path = f"/{path}"
         
@@ -311,10 +319,11 @@ class APIRequestAsyncModule:
         *,
         params: Optional[Dict[str, Any]] = None,
         headers: Optional[Dict[str, str]] = None,
-        timeout: int = 30,
+        timeout: Optional[int] = None,
         raise_for_status: bool = True,
     ) -> httpx.Response:
         """Make an async GET request."""
+        timeout = resolve_timeout(self.altscore_client, timeout)
         return await self.request(
             method="GET",
             path=path,
@@ -332,10 +341,11 @@ class APIRequestAsyncModule:
         json: Optional[Union[Dict[str, Any], list]] = None,
         data: Optional[Dict[str, Any]] = None,
         headers: Optional[Dict[str, str]] = None,
-        timeout: int = 30,
+        timeout: Optional[int] = None,
         raise_for_status: bool = True,
     ) -> httpx.Response:
         """Make an async POST request."""
+        timeout = resolve_timeout(self.altscore_client, timeout)
         return await self.request(
             method="POST",
             path=path,
@@ -355,10 +365,11 @@ class APIRequestAsyncModule:
         json: Optional[Union[Dict[str, Any], list]] = None,
         data: Optional[Dict[str, Any]] = None,
         headers: Optional[Dict[str, str]] = None,
-        timeout: int = 30,
+        timeout: Optional[int] = None,
         raise_for_status: bool = True,
     ) -> httpx.Response:
         """Make an async PUT request."""
+        timeout = resolve_timeout(self.altscore_client, timeout)
         return await self.request(
             method="PUT",
             path=path,
@@ -378,10 +389,11 @@ class APIRequestAsyncModule:
         json: Optional[Union[Dict[str, Any], list]] = None,
         data: Optional[Dict[str, Any]] = None,
         headers: Optional[Dict[str, str]] = None,
-        timeout: int = 30,
+        timeout: Optional[int] = None,
         raise_for_status: bool = True,
     ) -> httpx.Response:
         """Make an async PATCH request."""
+        timeout = resolve_timeout(self.altscore_client, timeout)
         return await self.request(
             method="PATCH",
             path=path,
@@ -399,10 +411,11 @@ class APIRequestAsyncModule:
         *,
         params: Optional[Dict[str, Any]] = None,
         headers: Optional[Dict[str, str]] = None,
-        timeout: int = 30,
+        timeout: Optional[int] = None,
         raise_for_status: bool = True,
     ) -> httpx.Response:
         """Make an async DELETE request."""
+        timeout = resolve_timeout(self.altscore_client, timeout)
         return await self.request(
             method="DELETE",
             path=path,

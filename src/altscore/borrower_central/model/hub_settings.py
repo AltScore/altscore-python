@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 from typing import Any, Dict, Optional
 from altscore.common.http_errors import raise_for_status_improved, retry_on_401, retry_on_401_async
 from altscore.borrower_central.helpers import build_headers
+from altscore.borrower_central.helpers import resolve_timeout
 
 
 class ExecutionLimitPeriodType(str, Enum):
@@ -55,7 +56,7 @@ class HubSettingsSyncModule:
     def retrieve(self) -> Dict[str, Any]:
         url = f"{self.altscore_client._borrower_central_base_url}/v1/application/hub-settings"
         with httpx.Client() as client:
-            response = client.get(url, headers=self.build_headers(), timeout=30)
+            response = client.get(url, headers=self.build_headers(), timeout=resolve_timeout(self.altscore_client))
             raise_for_status_improved(response)
             return response.json()
 
@@ -80,7 +81,7 @@ class HubSettingsSyncModule:
                 url,
                 headers=self.build_headers(),
                 json=config.dict(by_alias=True),
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
             return response.json()
@@ -90,7 +91,7 @@ class HubSettingsSyncModule:
         url = f"{self.altscore_client._borrower_central_base_url}" \
               f"/v1/application/hub-settings/execution-limit-config"
         with httpx.Client() as client:
-            response = client.delete(url, headers=self.build_headers(), timeout=30)
+            response = client.delete(url, headers=self.build_headers(), timeout=resolve_timeout(self.altscore_client))
             raise_for_status_improved(response)
 
     @retry_on_401
@@ -98,7 +99,7 @@ class HubSettingsSyncModule:
         url = f"{self.altscore_client._borrower_central_base_url}" \
               f"/v1/application/hub-settings/execution-usage"
         with httpx.Client() as client:
-            response = client.get(url, headers=self.build_headers(), timeout=30)
+            response = client.get(url, headers=self.build_headers(), timeout=resolve_timeout(self.altscore_client))
             raise_for_status_improved(response)
             return ExecutionUsage.parse_obj(response.json())
 
@@ -119,7 +120,7 @@ class HubSettingsAsyncModule:
     async def retrieve(self) -> Dict[str, Any]:
         url = f"{self.altscore_client._borrower_central_base_url}/v1/application/hub-settings"
         async with httpx.AsyncClient() as client:
-            response = await client.get(url, headers=self.build_headers(), timeout=30)
+            response = await client.get(url, headers=self.build_headers(), timeout=resolve_timeout(self.altscore_client))
             raise_for_status_improved(response)
             return response.json()
 
@@ -142,7 +143,7 @@ class HubSettingsAsyncModule:
                 url,
                 headers=self.build_headers(),
                 json=config.dict(by_alias=True),
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
             return response.json()
@@ -152,7 +153,7 @@ class HubSettingsAsyncModule:
         url = f"{self.altscore_client._borrower_central_base_url}" \
               f"/v1/application/hub-settings/execution-limit-config"
         async with httpx.AsyncClient() as client:
-            response = await client.delete(url, headers=self.build_headers(), timeout=30)
+            response = await client.delete(url, headers=self.build_headers(), timeout=resolve_timeout(self.altscore_client))
             raise_for_status_improved(response)
 
     @retry_on_401_async
@@ -160,6 +161,6 @@ class HubSettingsAsyncModule:
         url = f"{self.altscore_client._borrower_central_base_url}" \
               f"/v1/application/hub-settings/execution-usage"
         async with httpx.AsyncClient() as client:
-            response = await client.get(url, headers=self.build_headers(), timeout=30)
+            response = await client.get(url, headers=self.build_headers(), timeout=resolve_timeout(self.altscore_client))
             raise_for_status_improved(response)
             return ExecutionUsage.parse_obj(response.json())

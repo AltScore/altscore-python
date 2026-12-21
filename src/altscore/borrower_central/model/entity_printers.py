@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 from typing import Optional, Dict, Any, List
 from altscore.common.http_errors import raise_for_status_improved, retry_on_401, retry_on_401_async
 from altscore.borrower_central.helpers import build_headers
+from altscore.borrower_central.helpers import resolve_timeout
 
 
 class PrintEntityRequest(BaseModel):
@@ -93,7 +94,7 @@ class EntityPrintersSyncModule:
         entity_id: str,
         version: str = "1",
         options: Optional[Dict[str, Any]] = None,
-        timeout: int = 30
+        timeout: Optional[int] = None
     ) -> PrintEntityResponse:
         """
         Print an entity's data in a format suitable for printing/export.
@@ -108,6 +109,7 @@ class EntityPrintersSyncModule:
         Returns:
             PrintEntityResponse containing the print-friendly entity data
         """
+        timeout = resolve_timeout(self.altscore_client, timeout)
         url = f"{self.altscore_client._borrower_central_base_url}/v1/internal/entity-printers/print"
         
         request_data = PrintEntityRequest(
@@ -162,7 +164,7 @@ class EntityPrintersAsyncModule:
         entity_id: str,
         version: str = "1",
         options: Optional[Dict[str, Any]] = None,
-        timeout: int = 30
+        timeout: Optional[int] = None
     ) -> PrintEntityResponse:
         """
         Print an entity's data in a format suitable for printing/export.
@@ -177,6 +179,7 @@ class EntityPrintersAsyncModule:
         Returns:
             PrintEntityResponse containing the print-friendly entity data
         """
+        timeout = resolve_timeout(self.altscore_client, timeout)
         url = f"{self.altscore_client._borrower_central_base_url}/v1/internal/entity-printers/print"
         
         request_data = PrintEntityRequest(

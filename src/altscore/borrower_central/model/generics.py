@@ -1,3 +1,4 @@
+from typing import Optional
 import os.path
 
 import httpx
@@ -12,6 +13,7 @@ import aiofiles
 import urllib.parse
 from loguru import logger
 import asyncio
+from altscore.borrower_central.helpers import resolve_timeout
 
 class GenericBase:
 
@@ -286,7 +288,8 @@ class GenericSyncModule:
         return build_headers(self)
 
     @retry_on_401
-    def retrieve(self, resource_id: str, timeout: int = 30):
+    def retrieve(self, resource_id: str, timeout: Optional[int] = None):
+        timeout = resolve_timeout(self.altscore_client, timeout)
         with httpx.Client(base_url=self.altscore_client._borrower_central_base_url) as client:
             response = client.get(
                 f"/v1/{self.resource}/{resource_id}",
@@ -309,7 +312,7 @@ class GenericSyncModule:
     def retrieve_all(self, **kwargs):
         query_params = {}
         per_page = kwargs.get("per_page", 10)
-        timeout = kwargs.get("timeout", 30)
+        timeout = resolve_timeout(self.altscore_client, kwargs.get("timeout"))
         for k, v in kwargs.items():
             if v is not None and k not in ["timeout", "per_page"]:
                 query_params[convert_to_dash_case(k)] = v
@@ -337,7 +340,8 @@ class GenericSyncModule:
         return resources
 
     @retry_on_401
-    def create(self, new_entity_data: Dict, update_if_exists: bool = False, timeout: int = 30) -> str:
+    def create(self, new_entity_data: Dict, update_if_exists: bool = False, timeout: Optional[int] = None) -> str:
+        timeout = resolve_timeout(self.altscore_client, timeout)
         with httpx.Client(base_url=self.altscore_client._borrower_central_base_url) as client:
             response = client.post(
                 f"/v1/{self.resource}",
@@ -356,7 +360,8 @@ class GenericSyncModule:
             return response.json()["id"]
 
     @retry_on_401
-    def patch(self, resource_id: str, patch_data: Dict, timeout: int = 30) -> str:
+    def patch(self, resource_id: str, patch_data: Dict, timeout: Optional[int] = None) -> str:
+        timeout = resolve_timeout(self.altscore_client, timeout)
         with httpx.Client(base_url=self.altscore_client._borrower_central_base_url) as client:
             response = client.patch(
                 f"/v1/{self.resource}/{resource_id}",
@@ -368,7 +373,8 @@ class GenericSyncModule:
             return resource_id
 
     @retry_on_401
-    def delete(self, resource_id: str, timeout: int = 30):
+    def delete(self, resource_id: str, timeout: Optional[int] = None):
+        timeout = resolve_timeout(self.altscore_client, timeout)
         with httpx.Client(base_url=self.altscore_client._borrower_central_base_url) as client:
             response = client.delete(
                 f"/v1/{self.resource}/{resource_id}",
@@ -381,7 +387,7 @@ class GenericSyncModule:
     @retry_on_401
     def query(self, **kwargs):
         query_params = {}
-        timeout = kwargs.get("timeout", 30)
+        timeout = resolve_timeout(self.altscore_client, kwargs.get("timeout"))
         per_page = kwargs.get("per_page", 100)
         for k, v in kwargs.items():
             if v is not None and k not in ["timeout", "per_page"]:
@@ -434,7 +440,8 @@ class GenericAsyncModule:
         print(json.dumps(self.retrieve_data_model.schema(), indent=2, ensure_ascii=False))
 
     @retry_on_401_async
-    async def retrieve(self, resource_id: str, timeout: int = 30):
+    async def retrieve(self, resource_id: str, timeout: Optional[int] = None):
+        timeout = resolve_timeout(self.altscore_client, timeout)
         async with httpx.AsyncClient(base_url=self.altscore_client._borrower_central_base_url) as client:
             response = await client.get(
                 f"/v1/{self.resource}/{resource_id}",
@@ -460,7 +467,7 @@ class GenericAsyncModule:
             if v is not None:
                 query_params[convert_to_dash_case(k)] = v
         per_page = kwargs.get("per_page", 100)
-        timeout = kwargs.get("timeout", 30)
+        timeout = resolve_timeout(self.altscore_client, kwargs.get("timeout"))
         if per_page > 100:
             logger.warning("per_page is greater than 100, setting it to 100")
             per_page = 100
@@ -494,7 +501,8 @@ class GenericAsyncModule:
         return resources
 
     @retry_on_401_async
-    async def create(self, new_entity_data: Dict, update_if_exists: bool = False, timeout: int = 30) -> str:
+    async def create(self, new_entity_data: Dict, update_if_exists: bool = False, timeout: Optional[int] = None) -> str:
+        timeout = resolve_timeout(self.altscore_client, timeout)
         async with httpx.AsyncClient(base_url=self.altscore_client._borrower_central_base_url) as client:
             response = await client.post(
                 f"/v1/{self.resource}",
@@ -513,7 +521,8 @@ class GenericAsyncModule:
             return response.json()["id"]
 
     @retry_on_401_async
-    async def patch(self, resource_id: str, patch_data: Dict, timeout: int = 30) -> str:
+    async def patch(self, resource_id: str, patch_data: Dict, timeout: Optional[int] = None) -> str:
+        timeout = resolve_timeout(self.altscore_client, timeout)
         async with httpx.AsyncClient(base_url=self.altscore_client._borrower_central_base_url) as client:
             response = await client.patch(
                 f"/v1/{self.resource}/{resource_id}",
@@ -525,7 +534,8 @@ class GenericAsyncModule:
             return resource_id
 
     @retry_on_401_async
-    async def delete(self, resource_id: str, timeout: int = 30):
+    async def delete(self, resource_id: str, timeout: Optional[int] = None):
+        timeout = resolve_timeout(self.altscore_client, timeout)
         async with httpx.AsyncClient(base_url=self.altscore_client._borrower_central_base_url) as client:
             response = await client.delete(
                 f"/v1/{self.resource}/{resource_id}",
@@ -541,7 +551,7 @@ class GenericAsyncModule:
         for k, v in kwargs.items():
             if v is not None and k not in ["timeout", "per_page"]:
                 query_params[convert_to_dash_case(k)] = v
-        timeout = kwargs.get("timeout", 30)
+        timeout = resolve_timeout(self.altscore_client, kwargs.get("timeout"))
         per_page = kwargs.get("per_page", 100)
         if per_page > 100:
             logger.warning("per_page is greater than 100, setting it to 100")

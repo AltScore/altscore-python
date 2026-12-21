@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 from typing import Dict, Any, List, Optional
 from altscore.common.http_errors import raise_for_status_improved, retry_on_401, retry_on_401_async
 from altscore.borrower_central.helpers import build_headers
+from altscore.borrower_central.helpers import resolve_timeout
 
 
 class ValidationErrorLocation(BaseModel):
@@ -77,7 +78,7 @@ class InputValidationSyncModule:
                 url,
                 headers=self.build_headers(),
                 json=payload,
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
             return ValidationResult.parse_obj(response.json())
@@ -122,7 +123,7 @@ class InputValidationAsyncModule:
                 url,
                 headers=self.build_headers(),
                 json=payload,
-                timeout=30
+                timeout=resolve_timeout(self.altscore_client)
             )
             raise_for_status_improved(response)
             return ValidationResult.parse_obj(response.json())
