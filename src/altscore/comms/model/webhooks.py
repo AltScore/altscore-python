@@ -32,7 +32,7 @@ class WebhookConfigurationAPIDTO(BaseModel):
     name: str = Field(alias="name")
     status: str = Field(alias="status")
     url: str = Field(alias="url")
-    events: list[str] = Field(alias="events")
+    events: List[str] = Field(alias="events")
     ssl_skip_verification: bool = Field(alias="skipCertVerification")
     partner_id: str = Field(alias="partnerId")
     authorization: Optional[WebhookAuthorizationDTO] = Field(alias="authorization", default=None)
@@ -45,7 +45,7 @@ class WebhookConfigurationAPIDTO(BaseModel):
 class CreateWebhookConfigurationDTO(BaseModel):
     name: str = Field(alias="name")
     url: str = Field(alias="url")
-    events: list[str] = Field(alias="events")
+    events: List[str] = Field(alias="events")
     ssl_skip_verification: bool = Field(alias="skipCertVerification")
     authorization: Optional[WebhookAuthorizationDTO] = Field(alias="authorization", default=None)
 
@@ -57,7 +57,7 @@ class CreateWebhookConfigurationDTO(BaseModel):
 class UpdateWebhookConfigurationDTO(BaseModel):
     name: str = Field(alias="name")
     url: str = Field(alias="url")
-    events: list[str] = Field(alias="events")
+    events: List[str] = Field(alias="events")
     ssl_skip_verification: bool = Field(alias="skipCertVerification")
     authorization: Optional[WebhookAuthorizationDTO] = Field(alias="authorization", default=None)
 
